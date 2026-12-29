@@ -70,13 +70,13 @@ create_bind(vars.kbLock, hl.dsp.global("caelestia:lock"))
 
 -- Restore lock
 create_bind(vars.kbRestoreLock, function()
-    hl.dispatch(hl.dsp.exec_cmd("caelestia shell -d"))
+    hl.dispatch(hl.dsp.exec_cmd("caelestia shell start -d"))
     hl.dispatch(hl.dsp.global("caelestia:lock"))
 end, locked)
 
 -- Kill/restart
-create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("caelestia shell -k"), release)
-create_bind("CTRL + SUPER + ALT + R", hl.dsp.exec_cmd("caelestia shell -r -d"), release)
+create_bind("CTRL + SUPER + SHIFT + R", hl.dsp.exec_cmd("caelestia shell stop"), release)
+create_bind("CTRL + SUPER + ALT + R", hl.dsp.exec_cmd("caelestia shell restart -d"), release)
 
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
@@ -123,8 +123,8 @@ create_bind(vars.kbWindowIncreaseWidth, fn.resize_active_window(10, 0), repeatin
 create_bind(vars.kbWindowDecreaseHeight, fn.resize_active_window(0, -10), repeating)
 create_bind(vars.kbWindowIncreaseHeight, fn.resize_active_window(0, 10), repeating)
 
-create_bind({ vars.kbMoveWindow, "SUPER + mouse:272" }, hl.dsp.window.drag(), mouse)
-create_bind({ vars.kbResizeWindow, "SUPER + mouse:273" }, hl.dsp.window.resize(), mouse)
+create_bind({ vars.kbMoveWindow, "SUPER + mouse:273" }, hl.dsp.window.drag(), mouse)
+create_bind({ vars.kbResizeWindow, "SUPER + mouse:272" }, hl.dsp.window.resize(), mouse)
 create_bind(vars.kbCenterWindow, hl.dsp.window.center())
 create_bind(vars.kbNormalizeWindow, function()
     hl.dispatch(hl.dsp.window.resize(fn.resize_by_screen(55, 70)))
@@ -145,7 +145,17 @@ end)
 create_bind(vars.kbPinWindow, hl.dsp.window.pin())
 create_bind(vars.kbWindowFullscreen, hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 create_bind(vars.kbWindowBorderedFullscreen, hl.dsp.window.fullscreen({ mode = "maximized" }))
-create_bind(vars.kbToggleWindowFloating, hl.dsp.window.float())
+create_bind(vars.kbToggleWindowFloating, function()
+    local a = hl.get_active_window()
+    if a and not a.floating then
+        hl.dispatch(hl.dsp.window.float())
+        local sz = fn.resize_by_screen(55, 60)
+        if sz then hl.dispatch(hl.dsp.window.resize(sz)) end
+        hl.dispatch(hl.dsp.window.center())
+    else
+        hl.dispatch(hl.dsp.window.float())
+    end
+end)
 create_bind(vars.kbCloseWindow, hl.dsp.window.close())
 
 -- Special workspace toggles
@@ -164,11 +174,11 @@ create_bind(vars.kbAudioSettings, hl.dsp.exec_cmd(vars.audioSettings))
 
 -- Utilities
 create_bind(vars.kbScreenshot, hl.dsp.exec_cmd("caelestia screenshot"), locked)
-create_bind(vars.kbScreenshotFreeze, hl.dsp.global("caelestia:screenshotFreeze"))
-create_bind(vars.kbScreenshotRegion, hl.dsp.global("caelestia:screenshot"))
-create_bind(vars.kbRecord, hl.dsp.exec_cmd("caelestia record"))
-create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("caelestia record -s"))
-create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("caelestia record -r"))
+create_bind(vars.kbScreenshotFreeze, hl.dsp.exec_cmd("caelestia screenshot region -e"))
+create_bind(vars.kbScreenshotRegion, hl.dsp.exec_cmd("caelestia screenshot region"))
+create_bind(vars.kbRecord, hl.dsp.exec_cmd("caelestia record toggle"))
+create_bind(vars.kbRecordSound, hl.dsp.exec_cmd("caelestia record toggle -s"))
+create_bind(vars.kbRecordRegion, hl.dsp.exec_cmd("caelestia record toggle region"))
 create_bind(vars.kbColorPicker, hl.dsp.exec_cmd("hyprpicker -a"))
 
 -- Brightness
@@ -204,9 +214,9 @@ create_bind(
 create_bind(vars.kbSleep, hl.dsp.exec_cmd(vars.sleepGestureCmd), locked)
 
 -- Clipboard and emoji picker
-create_bind(vars.kbClipboard, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard"))
-create_bind(vars.kbClipboardDel, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard -d"))
-create_bind(vars.kbEmoji, hl.dsp.exec_cmd("pkill fuzzel || caelestia emoji -p"))
+create_bind(vars.kbClipboard, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard pick"))
+create_bind(vars.kbClipboardDel, hl.dsp.exec_cmd("pkill fuzzel || caelestia clipboard delete"))
+create_bind(vars.kbEmoji, hl.dsp.exec_cmd("pkill fuzzel || caelestia emoji pick"))
 create_bind(
     vars.kbClipboardPasteLatest,
     hl.dsp.exec_cmd('sleep 0.5s && ydotool type -d 1 "$(cliphist list | head -1 | cliphist decode)"'),

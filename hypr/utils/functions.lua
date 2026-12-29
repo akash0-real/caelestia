@@ -35,11 +35,10 @@ end
 
 local function resize_active_window(x, y)
     return function() -- returning the function so hl reloads everytime correctly
-        local win = hl.get_active_window()
-        if win and win.size then
-            local w = (win.size.x * (x / 100)) or 800
-            local h = (win.size.y * (y / 100)) or 600
-
+        local screen = hl.get_active_monitor()
+        if screen and screen.width and screen.height then
+            local w = math.floor(screen.width * (x / 200))
+            local h = math.floor(screen.height * (y / 200))
             hl.dispatch(hl.dsp.window.resize({ x = w, y = h, relative = true }))
         else
             hl.dispatch(hl.dsp.no_op())
@@ -223,7 +222,7 @@ local function load_toggle_config()
         -- Invalid cli.json: notify and fall back to defaults.
         -- conf_or_error holds the parse error (string) or a non-table value on success.
         local reason = recognized and "Expected a JSON object" or tostring(conf_or_error):gsub("^.-:%d+: ", "")
-        hl.exec_cmd("caelestia shell toaster error " ..
+        hl.exec_cmd("caelestia shell ipc toaster error " ..
             shell_join({ "Failed to parse CLI config", reason }) .. " error")
     end
 

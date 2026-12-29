@@ -1,185 +1,93 @@
-# version: 1.0.0
-#
-# Rounded Oh My Posh box-prompt theme for Starship.
-#
-# Palette:
-# maroon  #390c00
-# salmon  #ffb59d
-# cream   #f1dfda
-#
-# git     #ffb86c
-# node    #50fa7b
-# python  #50fa7b
-# java    #ff79c6
-# php     #6272a4
-# battery #8be9fd
-#
-# Requires a Nerd Font / Powerline-compatible font.
+# Minimal, theme-adaptive Starship prompt
+# Uses terminal ANSI colors so it automatically adapts to Caelestia's dynamic wallpaper palette.
 
 add_newline = true
-continuation_prompt = "))  "
-scan_timeout = 100
-
-# ╭─ USERNAME  DIRECTORY
-# ╰─ ❯❯
-#
-# There is an intentional space between the two capsules.
+scan_timeout = 50
+command_timeout = 500
 
 format = """
-[╭─](fg:#f1dfda)[](fg:#390c00)[$username$os](bg:#390c00 fg:#f1dfda)[](fg:#390c00) [](fg:#ffb59d)[ 󰉖 $directory ](bg:#ffb59d fg:#390c00)[](fg:#ffb59d)
-[│](fg:#f1dfda)
-[╰──────────](fg:#f1dfda) $character"""
+$directory$git_branch$git_status
+$character"""
 
-# ─────────────────────────────────────────────────────────────
-# RIGHT PROMPT
-# ─────────────────────────────────────────────────────────────
-
-right_format = "$git_branch$git_status $nodejs $python $java $php $battery"
-
-# ─────────────────────────────────────────────────────────────
-# USERNAME
-# ─────────────────────────────────────────────────────────────
+right_format = """$cmd_duration$python$nodejs$rust$golang$java"""
 
 [username]
-format = "$user"
-style_user = ""
-style_root = "bold #ff5555"
-disabled = false
-show_always = true
-
-# ─────────────────────────────────────────────────────────────
-# OS
-# ─────────────────────────────────────────────────────────────
+disabled = true
 
 [os]
-format = "$symbol"
-disabled = false
-
-[os.symbols]
-Arch = "󰣇"
-Ubuntu = ""
-Debian = ""
-Macos = "󰀵"
-
-# ─────────────────────────────────────────────────────────────
-# DIRECTORY
-# ─────────────────────────────────────────────────────────────
-
-[directory]
-format = "$path"
-style = ""
-
-home_symbol = "~"
-
-truncation_length = 3
-truncation_symbol = "…/"
-
-use_os_path_sep = true
-
-# ─────────────────────────────────────────────────────────────
-# GIT BRANCH
-# ─────────────────────────────────────────────────────────────
-
-[git_branch]
-format = "[](fg:#ffb86c)[ $symbol$branch ](bg:#ffb86c fg:#390c00)[](fg:#ffb86c)"
-
-symbol = ""
-
-style = ""
-
-truncation_symbol = "⋯"
-truncation_length = 11
-
-# ─────────────────────────────────────────────────────────────
-# GIT STATUS
-# ─────────────────────────────────────────────────────────────
-
-[git_status]
-format = "$ahead_behind$staged$modified$untracked$stashed"
-style = ""
-
-ahead = " +${count}"
-behind = " -${count}"
-diverged = " ⇕${ahead_count}/${behind_count}"
-
-untracked = ""
-modified = "  ${count}"
-staged = "  ${count}"
-stashed = ""
-
-# ─────────────────────────────────────────────────────────────
-# NODE.JS
-# ─────────────────────────────────────────────────────────────
-
-[nodejs]
-format = "[](fg:#50fa7b)[ $version ](bg:#50fa7b fg:#390c00)[](fg:#50fa7b)"
-
-symbol = ""
-style = ""
-
-detect_files = [
-    "package.json",
-    ".node-version"
-]
-
-detect_folders = [
-    "node_modules"
-]
-
-# ─────────────────────────────────────────────────────────────
-# PYTHON
-# ─────────────────────────────────────────────────────────────
-
-[python]
-format = "[](fg:#50fa7b)[ $version ](bg:#50fa7b fg:#390c00)[](fg:#50fa7b)"
-
-symbol = ""
-style = ""
-
-# ─────────────────────────────────────────────────────────────
-# JAVA
-# ─────────────────────────────────────────────────────────────
-
-[java]
-format = "[](fg:#ff79c6)[ $version ](bg:#ff79c6 fg:#390c00)[](fg:#ff79c6)"
-
-symbol = ""
-style = ""
-
-# ─────────────────────────────────────────────────────────────
-# PHP
-# ─────────────────────────────────────────────────────────────
-
-[php]
-format = "[](fg:#6272a4)[ $version ](bg:#6272a4 fg:#f1dfda)[](fg:#6272a4)"
-
-symbol = ""
-style = ""
-
-# ─────────────────────────────────────────────────────────────
-# BATTERY
-# ─────────────────────────────────────────────────────────────
+disabled = true
 
 [battery]
-format = "[](fg:#8be9fd)[ $percentage $symbol ](bg:#8be9fd fg:#390c00)[](fg:#8be9fd)"
+disabled = true
 
-full_symbol = "█"
-charging_symbol = "↑"
-discharging_symbol = "↓"
-unknown_symbol = "░"
-empty_symbol = "▃"
+[directory]
+style = "bold cyan"
+format = "[$path]($style) "
+home_symbol = "~"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+read_only_style = "red"
 
-[[battery.display]]
-threshold = 100
-style = ""
+[git_branch]
+symbol = " "
+style = "purple"
+format = "[$symbol$branch]($style) "
+truncation_length = 18
+truncation_symbol = "…"
 
-# ─────────────────────────────────────────────────────────────
-# CHARACTER
-# ─────────────────────────────────────────────────────────────
+[git_status]
+style = "yellow"
+format = "([$all_status$ahead_behind]($style) )"
+conflicted = "!"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕${ahead_count}/${behind_count}"
+untracked = "?"
+stashed = "*"
+modified = "~"
+staged = "+"
+renamed = "»"
+deleted = "✘"
+
+[cmd_duration]
+min_time = 2000
+style = "dimmed white"
+format = "[$duration]($style) "
+
+[python]
+symbol = "py "
+style = "dimmed green"
+format = "[$symbol$version]($style) "
+detect_extensions = ["py"]
+detect_files = ["pyproject.toml", "requirements.txt", "setup.py", ".python-version"]
+detect_folders = [".venv", "venv"]
+
+[nodejs]
+symbol = "node "
+style = "dimmed green"
+format = "[$symbol$version]($style) "
+detect_files = ["package.json", ".nvmrc", ".node-version"]
+detect_folders = ["node_modules"]
+
+[rust]
+symbol = "rs "
+style = "dimmed yellow"
+format = "[$symbol$version]($style) "
+
+[golang]
+symbol = "go "
+style = "dimmed cyan"
+format = "[$symbol$version]($style) "
+
+[java]
+symbol = "java "
+style = "dimmed magenta"
+format = "[$symbol$version]($style) "
+detect_extensions = ["java", "kt"]
+detect_files = ["pom.xml", "build.gradle", "build.gradle.kts"]
 
 [character]
-format = "❯ "
-
-success_symbol = "[❯](bold #f1dfda)"
-error_symbol = "[❯](bold #ff5555)"
-vimcmd_symbol = "[■](bold #50fa7b)"
+success_symbol = "[❯](bold cyan)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
