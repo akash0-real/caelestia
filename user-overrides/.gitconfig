@@ -1,0 +1,31 @@
+[user]
+	name = Akash bisht
+	email = aayush45r@gmail.com
+	signingkey = E9383187EE8C62E4EA26C4791C4ADD9A3187DA70
+[init]
+	defaultBranch = main
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[core]
+	editor = nvim
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	side-by-side = true
+	line-numbers = true
+[merge]
+	conflictstyle = zdiff3
+[http]
+	postBuffer = 524288000
+	maxRequestBuffer = 100M
+[commit]
+	gpgsign = true
+[pull]
+	rebase = true
+[credential]
+	helper = /usr/lib/git-core/git-credential-libsecret
