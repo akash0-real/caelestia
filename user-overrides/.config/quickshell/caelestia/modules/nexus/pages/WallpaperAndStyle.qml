@@ -41,47 +41,6 @@ PageBase {
         hyprFeaturesStatusProc.running = true;
     }
 
-    Process {
-        id: hyprFeaturesStatusProc
-
-        command: ["/home/akash/.config/caelestia/hypr-features.sh", "status"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = text.trim().split(/\s+/);
-                if (parts.length >= 3) {
-                    root.scrollingLayout = parts[0] === "scrolling";
-                    root.activeShader = parts[1];
-                    root.cinemaMode = parts[2] === "1";
-                }
-            }
-        }
-    }
-
-    Process {
-        id: nightLightStatusProc
-
-        command: ["/home/akash/.config/caelestia/night-light.sh", "status"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = text.trim().split(/\s+/);
-                if (parts.length >= 2) {
-                    root.nightLightEnabled = parts[0] === "1";
-                    const s = parseInt(parts[1], 10);
-                    if (!isNaN(s))
-                        root.nightLightStrength = Math.max(0, Math.min(100, s));
-                }
-            }
-        }
-    }
-
-    Timer {
-        id: nightLightDebounce
-
-        interval: 45
-        repeat: false
-        onTriggered: root.applyNightLight()
-    }
-
     readonly property list<var> transitionOptions: [
         { label: "Hyprland Cycle (5 Animations)", value: WallpaperTransition.Iris },
         { label: "Crossfade", value: WallpaperTransition.Crossfade },
@@ -105,6 +64,47 @@ PageBase {
         anchors.top: parent.top
         width: root.cappedWidth
         spacing: Tokens.spacing.large
+
+        Process {
+            id: hyprFeaturesStatusProc
+
+            command: ["/home/akash/.config/caelestia/hypr-features.sh", "status"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const parts = text.trim().split(/\s+/);
+                    if (parts.length >= 3) {
+                        root.scrollingLayout = parts[0] === "scrolling";
+                        root.activeShader = parts[1];
+                        root.cinemaMode = parts[2] === "1";
+                    }
+                }
+            }
+        }
+
+        Process {
+            id: nightLightStatusProc
+
+            command: ["/home/akash/.config/caelestia/night-light.sh", "status"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const parts = text.trim().split(/\s+/);
+                    if (parts.length >= 2) {
+                        root.nightLightEnabled = parts[0] === "1";
+                        const s = parseInt(parts[1], 10);
+                        if (!isNaN(s))
+                            root.nightLightStrength = Math.max(0, Math.min(100, s));
+                    }
+                }
+            }
+        }
+
+        Timer {
+            id: nightLightDebounce
+
+            interval: 45
+            repeat: false
+            onTriggered: root.applyNightLight()
+        }
 
         Variants {
             id: transitionVariants

@@ -2,7 +2,7 @@
     "appearance": {
         "anim": {
             "durations": {
-                "scale": 1.9
+                "scale": 1.5
             }
         },
         "padding": {
@@ -15,7 +15,7 @@
             "scale": 1.3
         },
         "transparency": {
-            "base": 0.034169991134751776,
+            "base": 0.23843639184397164,
             "enabled": true,
             "layers": 0.1074634308510638
         }
