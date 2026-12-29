@@ -45,6 +45,7 @@ hl.config({
 hl.curve("smoothResize", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 3, bezier = "smoothResize" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "smoothResize", style = "slidefade 15%" })
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3, bezier = "smoothResize" })
 
 -- Smart floating utility windows (clean centered cards instead of hijacking tiling)
 hl.window_rule({
@@ -54,6 +55,108 @@ hl.window_rule({
     size = "55% 60%",
 })
 
+-- Floating glass Yazi file manager
+hl.window_rule({
+    match = { class = "^yazi-float$" },
+    float = true,
+    center = true,
+    size = "72% 72%",
+})
+
 -- App shortcuts & toggles
 hl.bind("SUPER + A", hl.dsp.exec_cmd("app2unit -- antigravity"))
 hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("caelestia shell ipc call drawers toggle bar"))
+hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("foot --app-id=yazi-float -e yazi"))
+hl.bind("SUPER + Space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/keybinds-menu.sh"))
+
+-- Live Layout Switcher: Dwindle <-> Niri-style Scrolling
+hl.bind("SUPER + ALT + L", function()
+    local current = hl.get_config("general.layout")
+    local next_layout = (current == "scrolling") and "dwindle" or "scrolling"
+    hl.config({ general = { layout = next_layout } })
+    local label = (next_layout == "scrolling") and "Scrolling (Niri-style)" or "Dwindle (Tiling)"
+    hl.exec_cmd("caelestia shell ipc call toaster info 'Layout Switched' '" .. label .. "' 'view_carousel'")
+end)
+
+-- Smooth 144Hz Live Cursor Zoom
+-- Keyboard: Super + Alt + = / - (hold to zoom smoothly), Super + Alt + 0 (reset)
+-- Mouse:    Super + Shift + Scroll Up / Down
+local function zoom_in()
+    local z = tonumber(hl.get_config("cursor.zoom_factor")) or 1.0
+    hl.config({ cursor = { zoom_factor = math.min(5.0, z * 1.18) } })
+end
+local function zoom_out()
+    local z = tonumber(hl.get_config("cursor.zoom_factor")) or 1.0
+    local next_z = z / 1.18
+    hl.config({ cursor = { zoom_factor = (next_z < 1.05) and 1.0 or next_z } })
+end
+hl.bind("SUPER + ALT + Equal", zoom_in, { repeating = true })
+hl.bind("SUPER + ALT + Minus", zoom_out, { repeating = true })
+hl.bind("SUPER + SHIFT + mouse_up", zoom_in)
+hl.bind("SUPER + SHIFT + mouse_down", zoom_out)
+hl.bind("SUPER + ALT + 0", function()
+    hl.config({ cursor = { zoom_factor = 1.0 } })
+end)
+
+-- Live GLSL Screen Shader Cycler (Super + Alt + G)
+local shader_dir = os.getenv("HOME") .. "/.config/caelestia/shaders/"
+local shaders = {
+    { name = "Off", path = "" },
+    { name = "Vibrance Boost", path = shader_dir .. "vibrance.glsl" },
+    { name = "Warm Night", path = shader_dir .. "warm.glsl" },
+    { name = "Monochrome Focus", path = shader_dir .. "monochrome.glsl" },
+    { name = "Retro CRT", path = shader_dir .. "crt.glsl" },
+}
+local shader_idx = 1
+hl.bind("SUPER + ALT + G", function()
+    shader_idx = (shader_idx % #shaders) + 1
+    local s = shaders[shader_idx]
+    hl.config({ decoration = { screen_shader = s.path } })
+    hl.exec_cmd("caelestia shell ipc call toaster info 'Screen Shader' '" .. s.name .. "' 'auto_fix_high'")
+end)
+
+-- Restore Night Light state on boot
+hl.on("hyprland.start", function()
+    hl.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/night-light.sh apply")
+end)
+
+-- One-Key Zen / Cinema Mode (Super + Alt + Z)
+local zen_mode = false
+local zen_saved = {}
+hl.bind("SUPER + ALT + Z", function()
+    zen_mode = not zen_mode
+    if zen_mode then
+        zen_saved = {
+            gaps_in = hl.get_config("general.gaps_in"),
+            gaps_out = hl.get_config("general.gaps_out"),
+            border_size = hl.get_config("general.border_size"),
+            rounding = hl.get_config("decoration.rounding"),
+            blur = hl.get_config("decoration.blur.enabled"),
+            dim = hl.get_config("decoration.dim_inactive"),
+        }
+        hl.config({
+            general = { gaps_in = 0, gaps_out = 0, border_size = 0 },
+            decoration = {
+                rounding = 0,
+                dim_inactive = false,
+                blur = { enabled = false },
+            },
+        })
+        hl.exec_cmd("sh -c '[ \"$(caelestia shell ipc call drawers isOpen bar)\" = \"1\" ] && caelestia shell ipc call drawers toggle bar || true'")
+        hl.exec_cmd("caelestia shell ipc call toaster info 'Cinema Mode' 'Full-bleed focus enabled' 'movie'")
+    else
+        hl.config({
+            general = {
+                gaps_in = zen_saved.gaps_in or 5,
+                gaps_out = zen_saved.gaps_out or 10,
+                border_size = zen_saved.border_size or 3,
+            },
+            decoration = {
+                rounding = zen_saved.rounding or 15,
+                dim_inactive = (zen_saved.dim ~= nil) and zen_saved.dim or true,
+                blur = { enabled = (zen_saved.blur ~= nil) and zen_saved.blur or true },
+            },
+        })
+        hl.exec_cmd("caelestia shell ipc call toaster info 'Cinema Mode' 'Restored normal layout' 'desktop_windows'")
+    end
+end)
