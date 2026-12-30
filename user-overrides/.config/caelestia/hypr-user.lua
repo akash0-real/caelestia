@@ -35,7 +35,7 @@ hl.config({
     input = {
         touchpad = {
             clickfinger_behavior = true,
-            ["tap-and-drag"] = true,
+            tap_and_drag = true,
         },
     },
     decoration = {
@@ -81,25 +81,9 @@ hl.bind("SUPER + Space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelesti
 -- Touchpad-friendly floating window drag (1-finger Super + Alt + Left-Click, plus fixed 2-finger Super + Right-Click)
 hl.bind("SUPER + ALT + mouse:272", hl.dsp.window.drag(), { mouse = true })
 
--- Quick keyboard + touchpad gestures for vertical Niri tabs
+-- Quick keyboard shortcuts for vertical Niri tabs (3-finger vertical swipe also works automatically in Scrolling workspaces)
 hl.bind("SUPER + bracketleft", hl.dsp.focus({ direction = "up" }), { repeating = true })
 hl.bind("SUPER + bracketright", hl.dsp.focus({ direction = "down" }), { repeating = true })
-hl.gesture({
-    fingers = 3,
-    direction = "up",
-    mods = "SUPER",
-    action = function()
-        hl.dispatch(hl.dsp.focus({ direction = "down" }))
-    end,
-})
-hl.gesture({
-    fingers = 3,
-    direction = "down",
-    mods = "SUPER",
-    action = function()
-        hl.dispatch(hl.dsp.focus({ direction = "up" }))
-    end,
-})
 
 -- Scrolling layout controls (native Lua hl.dsp.layout for Hyprland 0.57)
 -- Super + P: in Scrolling workspaces, promotes active window into its own row/column; in Dwindle, pins floating window
@@ -109,7 +93,8 @@ hl.bind("SUPER + ALT + Comma", hl.dsp.layout("colresize -conf"))
 
 -- Live Per-Workspace Layout Switcher: Dwindle <-> Vertical Scrolling (Niri-style)
 -- Only affects the current workspace; other workspaces keep their own layout!
-local ws_scrolling = {}
+_G.caelestia_ws_scrolling = _G.caelestia_ws_scrolling or {}
+local ws_scrolling = _G.caelestia_ws_scrolling
 
 hl.unbind("SUPER + P")
 hl.bind("SUPER + P", function()

@@ -13,11 +13,29 @@ hl.config({
 })
 
 hl.gesture({ fingers = vars.workspaceSwipeFingers, direction = "horizontal", action = "workspace" })
-hl.gesture({ fingers = vars.gestureFingers, direction = "up", action = "special", workspace_name = "special" })
+hl.gesture({
+    fingers   = vars.gestureFingers,
+    direction = "up",
+    action    = function()
+        local ws = hl.get_active_workspace()
+        if ws and _G.caelestia_ws_scrolling and _G.caelestia_ws_scrolling[tostring(ws.id)] then
+            hl.dispatch(hl.dsp.focus({ direction = "down" }))
+        else
+            hl.dispatch(hl.dsp.workspace.toggle_special("special"))
+        end
+    end,
+})
 hl.gesture({
     fingers   = vars.gestureFingers,
     direction = "down",
-    action    = fn.toggle("specialws"),
+    action    = function()
+        local ws = hl.get_active_workspace()
+        if ws and _G.caelestia_ws_scrolling and _G.caelestia_ws_scrolling[tostring(ws.id)] then
+            hl.dispatch(hl.dsp.focus({ direction = "up" }))
+        else
+            fn.toggle("specialws")()
+        end
+    end,
 })
 hl.gesture({
     fingers   = vars.gestureFingersMore,
