@@ -25,7 +25,10 @@ case "${1:-status}" in
         zen="0"
         [ "$border_sz" = "0" ] && zen="1"
 
-        echo "$layout $shader_key $zen"
+        scroll_dir="$(get_opt_val scrolling:direction)"
+        [ -z "$scroll_dir" ] && scroll_dir="down"
+
+        echo "$layout $shader_key $zen $scroll_dir"
         ;;
     layout)
         target="${2:-dwindle}"
@@ -63,8 +66,18 @@ case "${1:-status}" in
             caelestia shell ipc call toaster info "Cinema Mode" "Restored normal layout" "desktop_windows" >/dev/null 2>&1 || true
         fi
         ;;
+    scroll-dir)
+        dir="${2:-down}"
+        if [ "$dir" = "down" ]; then
+            hyprctl eval 'hl.config({ scrolling = { direction = "down" } })' >/dev/null 2>&1 || true
+            caelestia shell ipc call toaster info "Scrolling Direction" "Vertical (Down)" "swap_vert" >/dev/null 2>&1 || true
+        else
+            hyprctl eval 'hl.config({ scrolling = { direction = "right" } })' >/dev/null 2>&1 || true
+            caelestia shell ipc call toaster info "Scrolling Direction" "Horizontal (Right)" "swap_horiz" >/dev/null 2>&1 || true
+        fi
+        ;;
     *)
-        echo "Usage: $0 [status|layout <dwindle|scrolling>|shader <off|vibrance|warm|monochrome|crt>|zen <0|1>]" >&2
+        echo "Usage: $0 [status|layout <dwindle|scrolling>|scroll-dir <down|right>|shader <off|vibrance|warm|monochrome|crt>|zen <0|1>]" >&2
         exit 1
         ;;
 esac

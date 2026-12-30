@@ -21,6 +21,7 @@ PageBase {
     readonly property int nightLightTemp: 6500 - root.nightLightStrength * 45
 
     property bool scrollingLayout: false
+    property bool verticalScrolling: true
     property string activeShader: "off"
     property bool cinemaMode: false
 
@@ -76,6 +77,8 @@ PageBase {
                         root.scrollingLayout = parts[0] === "scrolling";
                         root.activeShader = parts[1];
                         root.cinemaMode = parts[2] === "1";
+                        if (parts.length >= 4)
+                            root.verticalScrolling = parts[3] === "down" || parts[3] === "up";
                     }
                 }
             }
@@ -328,12 +331,25 @@ PageBase {
             ToggleRow {
                 text: Tr.tr("Scrolling layout (Niri-style)")
                 subtext: root.scrollingLayout
-                    ? Tr.tr("Infinite horizontal ribbon (Super + Alt + L)")
+                    ? (root.verticalScrolling ? Tr.tr("Vertical scrolling stack (Super + Alt + L)") : Tr.tr("Horizontal scrolling ribbon (Super + Alt + L)"))
                     : Tr.tr("Classic Dwindle tiling (Super + Alt + L)")
                 checked: root.scrollingLayout
                 onToggled: {
                     root.scrollingLayout = checked;
                     Quickshell.execDetached(["/home/akash/.config/caelestia/hypr-features.sh", "layout", checked ? "scrolling" : "dwindle"]);
+                }
+            }
+
+            ToggleRow {
+                visible: root.scrollingLayout
+                text: Tr.tr("Vertical scrolling")
+                subtext: root.verticalScrolling
+                    ? Tr.tr("Tiles windows vertically (Super + Up / Down)")
+                    : Tr.tr("Tiles windows horizontally (Super + Left / Right)")
+                checked: root.verticalScrolling
+                onToggled: {
+                    root.verticalScrolling = checked;
+                    Quickshell.execDetached(["/home/akash/.config/caelestia/hypr-features.sh", "scroll-dir", checked ? "down" : "right"]);
                 }
             }
 

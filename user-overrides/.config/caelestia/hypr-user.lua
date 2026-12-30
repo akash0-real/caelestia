@@ -29,6 +29,9 @@ hl.config({
         preserve_split = true,
         smart_resizing = true,
     },
+    scrolling = {
+        direction = "down",
+    },
     decoration = {
         dim_inactive = true,
         dim_strength = 0.08,
