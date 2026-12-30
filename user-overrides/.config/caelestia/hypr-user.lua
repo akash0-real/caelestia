@@ -87,6 +87,7 @@ hl.bind("SUPER + P", function()
     local ws = hl.get_active_workspace()
     if ws and ws_scrolling[tostring(ws.id)] then
         hl.dispatch(hl.dsp.layout("promote"))
+        hl.dispatch(hl.dsp.layout("colresize 1.0"))
     else
         hl.dispatch(hl.dsp.window.pin())
     end
