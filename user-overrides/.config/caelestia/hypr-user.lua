@@ -47,7 +47,7 @@ hl.config({
 -- Snappy, cohesive resize, drag & workspace slide-fade curves (tuned for 144Hz)
 hl.curve("smoothResize", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 3, bezier = "smoothResize" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "smoothResize", style = "slidefadevert 15%" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "smoothResize", style = "slidefade 15%" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 3, bezier = "smoothResize" })
 
 -- Smart floating utility windows (clean centered cards instead of hijacking tiling)
@@ -72,24 +72,10 @@ hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("caelestia shell ipc call drawers tog
 hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("foot --app-id=yazi-float -e yazi"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/keybinds-menu.sh"))
 
--- Smart Niri-style Vertical Navigation:
--- Super + Up / Down focuses a window above/below if one exists;
--- otherwise glides vertically to the previous/next workspace!
-local function smart_vertical_focus(dir)
-    local before = hl.get_active_window()
-    hl.dispatch(hl.dsp.focus({ direction = dir }))
-    local after = hl.get_active_window()
-    if (not before) or (after and before.address == after.address) then
-        local ws_delta = (dir == "down") and "+1" or "-1"
-        hl.dispatch(hl.dsp.focus({ workspace = ws_delta }))
-    end
-end
-hl.unbind("SUPER + up")
-hl.unbind("SUPER + down")
-hl.bind("SUPER + up", function() smart_vertical_focus("up") end)
-hl.bind("SUPER + down", function() smart_vertical_focus("down") end)
-hl.bind("CTRL + SUPER + up", hl.dsp.focus({ workspace = "-1" }), { repeating = true })
-hl.bind("CTRL + SUPER + down", hl.dsp.focus({ workspace = "+1" }), { repeating = true })
+-- Scrolling layout 2D controls (stack with Super + Shift + Arrows, pop out or resize columns)
+hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg promote"))
+hl.bind("SUPER + ALT + Period", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize +conf"))
+hl.bind("SUPER + ALT + Comma", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize -conf"))
 
 -- Live Layout Switcher: Dwindle <-> Niri-style Scrolling
 hl.bind("SUPER + ALT + L", function()

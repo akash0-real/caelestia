@@ -11,6 +11,8 @@ ENTRIES=$(cat <<'EOF'
 󰌌  Super + Space             │  Keybinds Cheatsheet (this menu)
 󰍜  Super + Alt + S           │  Toggle Left Sidebar (Bar)
 󰕮  Super + Alt + L           │  Switch Layout: Dwindle ↔ Scrolling
+󰡍  Super + Alt + P           │  Scrolling: Pop Window Out to New Column
+󰩨  Super + Alt + . / ,       │  Scrolling: Cycle Column Size (35/50/65/100%)
 󰿎  Super + Alt + Z           │  Toggle Zen / Cinema Mode (Full-bleed)
 󰃟  Super + Alt + G           │  Cycle GPU Screen Shader (Vibrance/Warm/Mono/CRT)
 󰍉  Super + Alt + = / - / 0   │  Smooth 144Hz Cursor Zoom In / Out / Reset
