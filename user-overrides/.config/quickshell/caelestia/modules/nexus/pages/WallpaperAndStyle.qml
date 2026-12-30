@@ -21,7 +21,7 @@ PageBase {
     readonly property int nightLightTemp: 6500 - root.nightLightStrength * 45
 
     property bool scrollingLayout: false
-    property bool verticalScrolling: true
+    property bool verticalScrolling: false
     property string activeShader: "off"
     property bool cinemaMode: false
 
