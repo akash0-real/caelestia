@@ -96,12 +96,21 @@ hl.bind("SUPER + ALT + Comma", hl.dsp.layout("colresize -conf"))
 _G.caelestia_ws_scrolling = _G.caelestia_ws_scrolling or {}
 local ws_scrolling = _G.caelestia_ws_scrolling
 
+local promoted_full = {}
 hl.unbind("SUPER + P")
 hl.bind("SUPER + P", function()
     local ws = hl.get_active_workspace()
     if ws and ws_scrolling[tostring(ws.id)] then
-        hl.dispatch(hl.dsp.layout("promote"))
-        hl.dispatch(hl.dsp.layout("colresize 1.0"))
+        local win = hl.get_active_window()
+        local addr = win and win.address or "default"
+        if promoted_full[addr] then
+            promoted_full[addr] = false
+            hl.dispatch(hl.dsp.layout("colresize 0.5"))
+        else
+            promoted_full[addr] = true
+            hl.dispatch(hl.dsp.layout("promote"))
+            hl.dispatch(hl.dsp.layout("colresize 1.0"))
+        end
     else
         hl.dispatch(hl.dsp.window.pin())
     end
