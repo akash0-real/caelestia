@@ -11,8 +11,9 @@ ENTRIES=$(cat <<'EOF'
 󰌌  Super + Space             │  Keybinds Cheatsheet (this menu)
 󰍜  Super + Alt + S           │  Toggle Left Sidebar (Bar)
 󰕮  Super + Alt + L           │  Switch Layout: Dwindle ↔ Scrolling
-󰡍  Super + P                 │  Scrolling: Promote to New Row │ Dwindle: Pin Window
-󰩨  Super + Alt + . / ,       │  Scrolling: Cycle Column Size (35/50/65/100%)
+󰡍  Super + P                 │  Scrolling: Promote to Dedicated Full Tab │ Dwindle: Pin
+󰩨  Super + Alt + . / ,       │  Scrolling: Cycle Row Size (35/50/65/100%)
+󰌌  Super + [ / ]             │  Switch Vertical Tabs Up / Down (or Super + 3-Finger Swipe)
 󰿎  Super + Alt + Z           │  Toggle Zen / Cinema Mode (Full-bleed)
 󰃟  Super + Alt + G           │  Cycle GPU Screen Shader (Vibrance/Warm/Mono/CRT)
 󰍉  Super + Alt + = / - / 0   │  Smooth 144Hz Cursor Zoom In / Out / Reset
@@ -23,7 +24,7 @@ ENTRIES=$(cat <<'EOF'
 󰖲  Super + Alt + Space       │  Toggle Floating (55%×60% Centered)
 󰊓  Super + F / Alt + F       │  Fullscreen / Maximized
 󰅖  Super + Q                 │  Close Active Window
-󰍽  Super + R-Click / L-Click │  Drag Window / Resize Window
+󰍽  Super + R-Click / Alt+L   │  Drag Window (2-Finger or 1-Finger Touchpad) │ L-Click: Resize
 󰆏  Super + V                 │  Clipboard History Picker
 󰄀  Super + Shift + S         │  Screenshot Region (Freeze)
 lock  Super + L              │  Lock Screen (Ctrl+Super+Alt+L to Restore)

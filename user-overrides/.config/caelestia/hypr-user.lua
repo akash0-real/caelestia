@@ -32,6 +32,12 @@ hl.config({
     scrolling = {
         direction = "down",
     },
+    input = {
+        touchpad = {
+            clickfinger_behavior = true,
+            ["tap-and-drag"] = true,
+        },
+    },
     decoration = {
         dim_inactive = true,
         dim_strength = 0.08,
@@ -71,6 +77,29 @@ hl.bind("SUPER + A", hl.dsp.exec_cmd("app2unit -- antigravity"))
 hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("caelestia shell ipc call drawers toggle bar"))
 hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("foot --app-id=yazi-float -e yazi"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/keybinds-menu.sh"))
+
+-- Touchpad-friendly floating window drag (1-finger Super + Alt + Left-Click, plus fixed 2-finger Super + Right-Click)
+hl.bind("SUPER + ALT + mouse:272", hl.dsp.window.drag(), { mouse = true })
+
+-- Quick keyboard + touchpad gestures for vertical Niri tabs
+hl.bind("SUPER + bracketleft", hl.dsp.focus({ direction = "up" }), { repeating = true })
+hl.bind("SUPER + bracketright", hl.dsp.focus({ direction = "down" }), { repeating = true })
+hl.gesture({
+    fingers = 3,
+    direction = "up",
+    mods = "SUPER",
+    action = function()
+        hl.dispatch(hl.dsp.focus({ direction = "down" }))
+    end,
+})
+hl.gesture({
+    fingers = 3,
+    direction = "down",
+    mods = "SUPER",
+    action = function()
+        hl.dispatch(hl.dsp.focus({ direction = "up" }))
+    end,
+})
 
 -- Scrolling layout controls (native Lua hl.dsp.layout for Hyprland 0.57)
 -- Super + P: in Scrolling workspaces, promotes active window into its own row/column; in Dwindle, pins floating window
