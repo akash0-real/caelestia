@@ -72,11 +72,9 @@ hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("caelestia shell ipc call drawers tog
 hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("foot --app-id=yazi-float -e yazi"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/keybinds-menu.sh"))
 
--- Scrolling layout 2D controls (native Lua hl.dsp.layout for Hyprland 0.57)
--- Super + Shift + Arrows: merges windows sideways/vertically in Scrolling, normal move in Dwindle
--- Super + Alt + P: pop a window out into its own row/column
+-- Scrolling layout controls (native Lua hl.dsp.layout for Hyprland 0.57)
+-- Super + P: in Scrolling workspaces, promotes active window into its own row/column; in Dwindle, pins floating window
 -- Super + Alt + . / ,: cycle row/column size (35% / 50% / 65% / 100%)
-hl.bind("SUPER + ALT + P", hl.dsp.layout("promote"))
 hl.bind("SUPER + ALT + Period", hl.dsp.layout("colresize +conf"))
 hl.bind("SUPER + ALT + Comma", hl.dsp.layout("colresize -conf"))
 
@@ -84,18 +82,15 @@ hl.bind("SUPER + ALT + Comma", hl.dsp.layout("colresize -conf"))
 -- Only affects the current workspace; other workspaces keep their own layout!
 local ws_scrolling = {}
 
-local short_dirs = { left = "l", right = "r", up = "u", down = "d" }
-for dir, short in pairs(short_dirs) do
-    hl.unbind("SUPER + SHIFT + " .. dir)
-    hl.bind("SUPER + SHIFT + " .. dir, function()
-        local ws = hl.get_active_workspace()
-        if ws and ws_scrolling[tostring(ws.id)] then
-            hl.dispatch(hl.dsp.layout("movewindowto " .. short))
-        else
-            hl.dispatch(hl.dsp.window.move({ direction = dir }))
-        end
-    end)
-end
+hl.unbind("SUPER + P")
+hl.bind("SUPER + P", function()
+    local ws = hl.get_active_workspace()
+    if ws and ws_scrolling[tostring(ws.id)] then
+        hl.dispatch(hl.dsp.layout("promote"))
+    else
+        hl.dispatch(hl.dsp.window.pin())
+    end
+end)
 hl.bind("SUPER + ALT + L", function()
     local ws = hl.get_active_workspace()
     if not ws then return end
