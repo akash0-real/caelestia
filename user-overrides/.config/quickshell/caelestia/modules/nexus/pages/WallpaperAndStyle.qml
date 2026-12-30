@@ -21,7 +21,7 @@ PageBase {
     readonly property int nightLightTemp: 6500 - root.nightLightStrength * 45
 
     property bool scrollingLayout: false
-    property bool verticalScrolling: false
+    property bool verticalScrolling: true
     property string activeShader: "off"
     property bool cinemaMode: false
 
@@ -329,10 +329,10 @@ PageBase {
             }
 
             ToggleRow {
-                text: Tr.tr("Scrolling layout (Niri-style)")
+                text: Tr.tr("Scrolling layout (this workspace)")
                 subtext: root.scrollingLayout
-                    ? (root.verticalScrolling ? Tr.tr("Vertical scrolling stack (Super + Alt + L)") : Tr.tr("Horizontal scrolling ribbon (Super + Alt + L)"))
-                    : Tr.tr("Classic Dwindle tiling (Super + Alt + L)")
+                    ? (root.verticalScrolling ? Tr.tr("Vertical Niri scrolling · Super + Alt + L") : Tr.tr("Horizontal Niri scrolling · Super + Alt + L"))
+                    : Tr.tr("Dwindle tiling · affects only active workspace")
                 checked: root.scrollingLayout
                 onToggled: {
                     root.scrollingLayout = checked;

@@ -30,7 +30,7 @@ hl.config({
         smart_resizing = true,
     },
     scrolling = {
-        direction = "right",
+        direction = "down",
     },
     decoration = {
         dim_inactive = true,
@@ -77,13 +77,29 @@ hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg promote")
 hl.bind("SUPER + ALT + Period", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize +conf"))
 hl.bind("SUPER + ALT + Comma", hl.dsp.exec_cmd("hyprctl dispatch layoutmsg colresize -conf"))
 
--- Live Layout Switcher: Dwindle <-> Niri-style Scrolling
+-- Live Per-Workspace Layout Switcher: Dwindle <-> Vertical Scrolling (Niri-style)
+-- Only affects the current workspace; other workspaces keep their own layout!
+local ws_scrolling = {}
 hl.bind("SUPER + ALT + L", function()
-    local current = hl.get_config("general.layout")
-    local next_layout = (current == "scrolling") and "dwindle" or "scrolling"
-    hl.config({ general = { layout = next_layout } })
-    local label = (next_layout == "scrolling") and "Scrolling (Niri-style)" or "Dwindle (Tiling)"
-    hl.exec_cmd("caelestia shell ipc call toaster info 'Layout Switched' '" .. label .. "' 'view_carousel'")
+    local ws = hl.get_active_workspace()
+    if not ws then return end
+    local id = tostring(ws.id)
+    local enable_scrolling = not ws_scrolling[id]
+    ws_scrolling[id] = enable_scrolling
+    if enable_scrolling then
+        hl.workspace_rule({
+            workspace = id,
+            layout = "scrolling",
+            layout_opts = { direction = "down" },
+        })
+        hl.exec_cmd("caelestia shell ipc call toaster info 'Workspace " .. id .. "' 'Vertical Scrolling (Niri)' 'view_carousel'")
+    else
+        hl.workspace_rule({
+            workspace = id,
+            layout = "dwindle",
+        })
+        hl.exec_cmd("caelestia shell ipc call toaster info 'Workspace " .. id .. "' 'Dwindle (Tiling)' 'view_carousel'")
+    end
 end)
 
 -- Smooth 144Hz Live Cursor Zoom

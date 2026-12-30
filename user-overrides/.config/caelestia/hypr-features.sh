@@ -7,9 +7,17 @@ get_opt_val() {
     hyprctl getoption "$1" 2>/dev/null | head -n 1 | awk '{print $2}'
 }
 
+get_active_ws_id() {
+    hyprctl activeworkspace -j 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("id", 1))' 2>/dev/null || echo "1"
+}
+
+get_active_ws_layout() {
+    hyprctl activeworkspace -j 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("tiledLayout", "dwindle"))' 2>/dev/null || echo "dwindle"
+}
+
 case "${1:-status}" in
     status)
-        layout="$(get_opt_val general:layout)"
+        layout="$(get_active_ws_layout)"
         [ -z "$layout" ] && layout="dwindle"
 
         shader_raw="$(get_opt_val decoration:screen_shader)"
@@ -32,12 +40,13 @@ case "${1:-status}" in
         ;;
     layout)
         target="${2:-dwindle}"
+        ws_id="$(get_active_ws_id)"
         if [ "$target" = "scrolling" ]; then
-            hyprctl eval 'hl.config({ general = { layout = "scrolling" } })' >/dev/null 2>&1 || true
-            caelestia shell ipc call toaster info "Layout Switched" "Scrolling (Niri-style)" "view_carousel" >/dev/null 2>&1 || true
+            hyprctl eval "hl.workspace_rule({ workspace = \"$ws_id\", layout = \"scrolling\", layout_opts = { direction = \"down\" } })" >/dev/null 2>&1 || true
+            caelestia shell ipc call toaster info "Workspace $ws_id" "Vertical Scrolling (Niri)" "view_carousel" >/dev/null 2>&1 || true
         else
-            hyprctl eval 'hl.config({ general = { layout = "dwindle" } })' >/dev/null 2>&1 || true
-            caelestia shell ipc call toaster info "Layout Switched" "Dwindle (Tiling)" "view_carousel" >/dev/null 2>&1 || true
+            hyprctl eval "hl.workspace_rule({ workspace = \"$ws_id\", layout = \"dwindle\" })" >/dev/null 2>&1 || true
+            caelestia shell ipc call toaster info "Workspace $ws_id" "Dwindle (Tiling)" "view_carousel" >/dev/null 2>&1 || true
         fi
         ;;
     shader)
@@ -68,12 +77,13 @@ case "${1:-status}" in
         ;;
     scroll-dir)
         dir="${2:-down}"
+        ws_id="$(get_active_ws_id)"
         if [ "$dir" = "down" ]; then
-            hyprctl eval 'hl.config({ scrolling = { direction = "down" } })' >/dev/null 2>&1 || true
-            caelestia shell ipc call toaster info "Scrolling Direction" "Vertical (Down)" "swap_vert" >/dev/null 2>&1 || true
+            hyprctl eval "hl.config({ scrolling = { direction = \"down\" } }); hl.workspace_rule({ workspace = \"$ws_id\", layout = \"scrolling\", layout_opts = { direction = \"down\" } })" >/dev/null 2>&1 || true
+            caelestia shell ipc call toaster info "Workspace $ws_id" "Vertical Scrolling (Down)" "swap_vert" >/dev/null 2>&1 || true
         else
-            hyprctl eval 'hl.config({ scrolling = { direction = "right" } })' >/dev/null 2>&1 || true
-            caelestia shell ipc call toaster info "Scrolling Direction" "Horizontal (Right)" "swap_horiz" >/dev/null 2>&1 || true
+            hyprctl eval "hl.config({ scrolling = { direction = \"right\" } }); hl.workspace_rule({ workspace = \"$ws_id\", layout = \"scrolling\", layout_opts = { direction = \"right\" } })" >/dev/null 2>&1 || true
+            caelestia shell ipc call toaster info "Workspace $ws_id" "Horizontal Scrolling (Right)" "swap_horiz" >/dev/null 2>&1 || true
         fi
         ;;
     *)
