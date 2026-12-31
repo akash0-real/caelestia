@@ -17,6 +17,13 @@ copy_and_save() {
 }
 
 case "$MODE" in
+    geom)
+        geom="${2:-}"
+        [ -z "$geom" ] && exit 1
+        sleep 0.04
+        grim -l 0 -g "$geom" - | wl-copy -t image/png
+        caelestia shell ipc call toaster info "Screenshot" "Copied to clipboard" "content_copy" >/dev/null 2>&1 &
+        ;;
     region)
         geom="$(slurp -b '#00000066' -c '#f5b6c1ff' -w 2 2>/dev/null)" || exit 0
         [ -z "$geom" ] && exit 0

@@ -20,6 +20,7 @@ FILES=(
   ".config/caelestia/shaders/monochrome.glsl"
   ".config/caelestia/shaders/crt.glsl"
   ".config/quickshell/caelestia/modules/nexus/pages/WallpaperAndStyle.qml"
+  ".config/quickshell/caelestia/modules/overlays/CaptureSurface.qml"
   ".config/nvim/init.lua"
   ".config/nvim/lua/config/autocmds.lua"
   ".config/zed/settings.json"

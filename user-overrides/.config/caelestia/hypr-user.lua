@@ -78,14 +78,6 @@ hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("caelestia shell ipc call drawers tog
 hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("foot --app-id=yazi-float -e yazi"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/keybinds-menu.sh"))
 
--- Instant (~70ms) Screenshot-to-Clipboard (grim -l 0 + wl-copy, async save)
-hl.unbind("Print")
-hl.unbind("SUPER + SHIFT + S")
-hl.unbind("SUPER + SHIFT + ALT + S")
-hl.bind("Print", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/fast-screenshot.sh screen"), { locked = true })
-hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/fast-screenshot.sh region"))
-hl.bind("SUPER + SHIFT + ALT + S", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/caelestia/fast-screenshot.sh edit"))
-
 -- Touchpad-friendly floating window drag (1-finger Super + Alt + Left-Click, plus fixed 2-finger Super + Right-Click)
 hl.bind("SUPER + ALT + mouse:272", hl.dsp.window.drag(), { mouse = true })
 
