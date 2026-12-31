@@ -13,6 +13,8 @@ FILES=(
   ".config/caelestia/night-light.sh"
   ".config/caelestia/hypr-features.sh"
   ".config/caelestia/keybinds-menu.sh"
+  ".config/caelestia/fast-screenshot.sh"
+  ".config/swappy/config"
   ".config/caelestia/shaders/vibrance.glsl"
   ".config/caelestia/shaders/warm.glsl"
   ".config/caelestia/shaders/monochrome.glsl"
